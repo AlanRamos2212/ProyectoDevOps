@@ -78,6 +78,19 @@ jobs:
           test -s "$DEPLOY_DIR/.env" || { echo "Missing $DEPLOY_DIR/.env; keep JWT_SECRET there on EC2"; exit 1; }
           git -C "$DEPLOY_DIR" fetch origin main
           git -C "$DEPLOY_DIR" reset --hard "$GITHUB_SHA"
+      - name: Prepare memory for Docker builds
+        run: |
+          if ! sudo swapon --noheadings --show=NAME | grep -qx '/swapfile'; then
+            sudo fallocate -l 2G /swapfile
+            sudo chmod 600 /swapfile
+            sudo mkswap /swapfile
+            sudo swapon /swapfile
+          fi
+          if ! grep -qE '^[[:space:]]*/swapfile[[:space:]]' /etc/fstab; then
+            echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
+          fi
+          free -h
+          df -h /
       - name: Build backend image with limited parallelism
         env:
           DEPLOY_DIR: /opt/proyectodevops-app

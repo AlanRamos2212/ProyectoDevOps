@@ -68,6 +68,27 @@ app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/transactions', transactionRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
+app.use((error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  const exception = error instanceof Error ? error : new Error(String(error));
+  const statusCode = Number((error as { status?: unknown; statusCode?: unknown } | null)?.statusCode)
+    || Number((error as { status?: unknown } | null)?.status)
+    || 500;
+
+  console.error(JSON.stringify({
+    level: 'error',
+    event: 'http_exception',
+    method: req.method,
+    path: req.path,
+    statusCode,
+    exceptionType: exception.name,
+    message: exception.message,
+    timestamp: new Date().toISOString(),
+  }));
+
+  if (res.headersSent) return next(error);
+  return res.status(statusCode >= 400 && statusCode < 600 ? statusCode : 500)
+    .json({ error: statusCode >= 500 ? 'Error interno del servidor' : exception.message });
+});
 app.use((_req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
 
 export default app;

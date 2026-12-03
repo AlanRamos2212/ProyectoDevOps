@@ -1,0 +1,11 @@
+Evidencia del despliegue a EC2
+
+Captura: Deploy_EC2_succeeded.jpg
+Workflow: Fix-EC2-deploy-memory-with-persistent-swap #43
+Estado general: Success
+Commit: fcc5fdb en main
+Jobs: Backend - Jest, Frontend - Playwright, Deploy to EC2 y envío del evento CI/CD a OpenObserve; todos aparecen exitosos.
+Duración del job Deploy to EC2: 4 min 13 s.
+Duración total del workflow: 23 min 58 s.
+
+URL de la aplicación proporcionada por el usuario: http://3.143.147.147:8080/

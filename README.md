@@ -53,9 +53,9 @@ Nginx reenvía las rutas `/api/` al backend. SQLite persiste en el volumen `fina
 
 ### OpenTelemetry y OpenObserve
 
-El contenedor del backend precarga la auto-instrumentación de OpenTelemetry. Envía trazas HTTP/Express, spans de consultas SQLite, y métricas de conteo y duración por método, ruta y código HTTP mediante OTLP/HTTP. Los logs JSON del backend salen por `journald` junto con los logs de los contenedores, para que el agente de OpenObserve los recoja.
+El contenedor del backend precarga la auto-instrumentación de OpenTelemetry. En producción, el workflow habilita los exporters OTLP/HTTP de trazas y métricas y los envía al endpoint de OpenObserve de la organización. Se instrumentan las peticiones HTTP/Express, las consultas SQLite y métricas de conteo y duración por método, ruta y código HTTP. Los logs JSON de peticiones y excepciones salen por `journald` para que el Collector instalado en EC2 los recoja.
 
-En despliegues, el workflow toma `OPENOBSERVE_URL` y `OPENOBSERVE_ORG` de las variables del repositorio, y `OPENOBSERVE_AUTHORIZATION` de un secreto. El endpoint OTLP se construye como `/api/<org>` y el stream por defecto de OpenObserve recibe los datos.
+En despliegues, el workflow toma `OPENOBSERVE_URL` y `OPENOBSERVE_ORG` de las variables del repositorio, y `OPENOBSERVE_AUTHORIZATION` de un secreto. El endpoint base se construye como `/api/<org>` y el exporter agrega la ruta OTLP correspondiente. En local los exporters permanecen desactivados para que las pruebas no dependan de credenciales externas. Consulta [docs/openobserve-runbook.md](docs/openobserve-runbook.md) para validar y explorar las señales.
 
 ## Pruebas
 
@@ -69,16 +69,6 @@ La suite objetivo tiene 570 casos Jest y 670 casos Playwright. Las pruebas E2E l
 
 ## GitHub Actions y EC2
 
-El workflow `.github/workflows/ci.yml` ejecuta Jest y Playwright en cada push a `main` y en pull requests. El despliegue solo se habilita en `main`, después de que ambos trabajos pasen, y cuando la variable del repositorio `DEPLOY_EC2_ENABLED` esté definida como `true`. También puede iniciarse manualmente desde Actions en la rama `main`.
+El workflow `.github/workflows/ci.yml` ejecuta Jest y Playwright en runners hospedados. La publicación de imágenes Docker y el despliegue solo corren en pushes a `main` y dependen del éxito de ambas suites. El job `deploy` usa el runner self-hosted instalado en EC2, descarga las imágenes probadas desde Docker Hub y comprueba los endpoints `/health` y `/` después de reiniciar los contenedores. El job final informa el resultado a OpenObserve.
 
-La configuración paso a paso de IAM, SSM, OIDC y GitHub está en [docs/aws-ssm-oidc-setup.md](docs/aws-ssm-oidc-setup.md).
-
-El deploy usa GitHub OIDC y AWS Systems Manager Run Command, sin llaves SSH ni acceso SSH desde los runners hospedados. Para configurarlo:
-
-1. Registra `https://token.actions.githubusercontent.com` como proveedor OIDC en IAM, con audiencia `sts.amazonaws.com`.
-2. Crea un rol `GitHubActionsProyectoDevOpsDeployRole` cuya relación de confianza permita únicamente `repo:AlanRamos2212/ProyectoDevOps:ref:refs/heads/main`. Adjunta permisos para `ssm:SendCommand` al documento `AWS-RunShellScript` y a la instancia, `ssm:GetCommandInvocation`, y `ssm:PutParameter` dentro de `/proyectodevops/prod/*`.
-3. Al rol de instancia `ProyectoDevOpsSSMInstanceRole`, además de `AmazonSSMManagedInstanceCore`, adjunta permiso `ssm:GetParameter` para `/proyectodevops/prod/*`.
-4. En GitHub Actions secrets configura `EC2_JWT_SECRET` y `OPENOBSERVE_AUTHORIZATION` (encabezado Basic del token de ingestión).
-5. En GitHub Actions variables configura `AWS_DEPLOY_ROLE_ARN`, `EC2_INSTANCE_ID`, `OPENOBSERVE_ORG` y `DEPLOY_EC2_ENABLED=true`. `AWS_REGION` del workflow es `us-east-2`; `OPENOBSERVE_URL` puede omitirse para usar `https://api.openobserve.ai`.
-
-El workflow cifra los secretos como `SecureString` en Parameter Store y la instancia los recupera al desplegar. La primera ejecución instala Git, AWS CLI, Docker Engine y Compose si faltan. La interfaz queda publicada en el puerto 8080. Mantén el puerto SSH limitado a tu IP; GitHub Actions se conecta a la instancia por Systems Manager.
+Configura en GitHub Actions los secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` y `OPENOBSERVE_AUTHORIZATION`, además de las variables `OPENOBSERVE_URL` y `OPENOBSERVE_ORG`. En EC2 deben existir Docker Compose, el runner como servicio systemd, `/opt/proyectodevops-app/.env` con `JWT_SECRET` y el checkout del repositorio. La aplicación queda publicada en el puerto 8080. Mantén SSH limitado a tu IP; el despliegue se ejecuta dentro de EC2 mediante su runner.

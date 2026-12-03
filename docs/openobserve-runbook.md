@@ -13,9 +13,9 @@ En `main`, `.github/workflows/ci.yml` habilita trazas y métricas al recrear el 
 
 1. Confirma que `Deploy to EC2` y `Send CI/CD event to OpenObserve` terminen en verde.
 2. Genera tráfico en la aplicación, por ejemplo abre la pantalla de inicio de sesión, inicia sesión y visita el dashboard financiero.
-3. En **Traces**, elige el stream de trazas y el rango de los últimos 15 minutos; filtra por `service.name = finance-backend`. Abre una traza y confirma el span HTTP y, para rutas que consulten datos, el span `sqlite.query`.
-4. En **Metrics**, busca los streams `http.server.request.count` y `http.server.request.duration` (la interfaz puede normalizar los puntos del nombre). Confirma que aumenten al generar peticiones y que incluyan ruta y status code.
-5. En **Logs**, busca `event=http_request` y `event=http_exception` en los registros del backend. Provoca una petición a una ruta inexistente para verificar el log HTTP 404; no uses errores con datos sensibles.
+3. En **Traces**, elige el stream de trazas y el rango de los últimos 15 minutos; filtra por `service.name = finance-backend`. La evidencia del 3 de diciembre muestra 167 trazas y las rutas `/health`, `/api/v1/auth/login`, `/api/v1/transactions` y `/api/v1/dashboard/summary`. Abre una traza de una ruta de datos y confirma el span `sqlite.query`.
+4. En **Metrics**, busca los streams `http.server.request.count` y `http.server.request.duration` (la interfaz puede normalizar los puntos del nombre). Confirma que aumenten al generar peticiones y que incluyan ruta y status code. Esta parte aún requiere captura como evidencia.
+5. En **Logs**, busca `event=http_request` y `event=http_exception` en los registros del backend. Provoca una petición a una ruta inexistente para verificar el log HTTP 404; no uses errores con datos sensibles. Esta parte aún requiere captura como evidencia.
 6. Revisa el dashboard de infraestructura y confirma CPU, memoria, red y filesystem con datos recientes. La evidencia actual confirma RAM y disco, pero la medición de temperatura no está disponible en la evidencia del host.
 
 ## Alerta operativa para fallos de pipeline
@@ -47,4 +47,4 @@ GROUP BY tiempo
 ORDER BY tiempo
 ```
 
-El criterio negativo completo todavía requiere evidencia de una ejecución donde una prueba Playwright falle por un cambio intencional, el deploy quede omitido y el evento de fallo aparezca en OpenObserve.
+El criterio negativo completo todavía requiere una ejecución de pull request donde una prueba Playwright falle intencionalmente, el job de deploy quede omitido y el evento `pipeline_status=failure` aparezca en OpenObserve. Haz la demostración en un branch/PR aparte, nunca en `main`; luego quita la prueba temporal y vuelve a validar el branch.

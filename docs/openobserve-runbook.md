@@ -47,4 +47,4 @@ GROUP BY tiempo
 ORDER BY tiempo
 ```
 
-El criterio negativo completo todavía requiere una ejecución de pull request donde una prueba Playwright falle intencionalmente, el job de deploy quede omitido y el evento `pipeline_status=failure` aparezca en OpenObserve. Haz la demostración en un branch/PR aparte, nunca en `main`; luego quita la prueba temporal y vuelve a validar el branch.
+La ejecución negativa quedó demostrada en el run `47209591550`: Playwright falló intencionalmente, la publicación de imágenes y el deploy quedaron omitidos, y el job de notificación a OpenObserve terminó exitosamente. El resumen verificable está en `Evidencias/02_CI-CD/Gate_negativo_run_47209591550.txt`. La prueba temporal ya se retiró; confirma que el commit de restauración vuelva a verde.

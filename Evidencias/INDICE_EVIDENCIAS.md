@@ -25,6 +25,7 @@
 - `Secrets.jpg`: nombres de secrets de GitHub Actions; no muestra valores.
 - `Playwright .jpg`: 670 pruebas aprobadas y 0 fallidas.
 - `dockerhub.jpg`: listado de tokens de Docker Hub sin valores de token.
+- `Gate_negativo_run_47209591550.txt`: run intencionalmente fallido en `main`; Playwright falla, publicación/despliegue quedan omitidos y el job de OpenObserve termina exitosamente.
 
 ### `03_OpenObserve`
 
@@ -41,9 +42,9 @@
 
 ## Alcance y estado de la lista de cotejo
 
-- Requerimientos funcionales: RF-01, RF-02, RF-03 y RF-05 cumplen con evidencia; RF-04 y RF-06 quedan parciales. Se añadió configuración local para exportar trazas/métricas OTLP en el deploy y logs estructurados de excepciones, pendiente de commit, ejecución y validación visual en OpenObserve. La regla de alerta ya existe, pero aún no tiene un destino de notificación ni evidencia de una evaluación disparada.
-- Criterios de aceptación: el criterio 2 cumple en los workflows #43 y #44. Ya hay evidencia de trazas HTTP en OpenObserve. Para cerrar los criterios 1 y 3 falta la ejecución de prueba fallida con deploy omitido y evento `failure`, más una lectura térmica válida. También queda documentar spans de consultas SQLite, métricas HTTP y logs de aplicación para completar RF-04.
-- El deploy del run #44 activó la configuración OTLP y terminó exitosamente. La captura de trazas es posterior a ese deploy; aún debe completarse la validación de las otras señales de aplicación.
-- El workflow #44 publicó y desplegó la configuración OTLP y el evento final se reportó exitosamente a OpenObserve.
+- Requerimientos funcionales: RF-01, RF-02, RF-03 y RF-05 cumplen con evidencia; RF-04 y RF-06 quedan parciales. La configuración OTLP ya se desplegó y OpenObserve muestra trazas HTTP; aún falta evidencia visible de métricas HTTP, logs de aplicación y spans SQLite. La alerta existe, pero todavía falta evidencia de su historial y disparo; no tiene destino externo de notificación.
+- Criterios de aceptación: los criterios 1 y 2 cumplen, con evidencia de los runs #47209591550, #43 y #44. El run fallido demuestra Playwright en failure, publicación/deploy omitidos y el reporte a OpenObserve exitoso. El run #44 demuestra el flujo válido. El criterio 3 es parcial: ya hay trazas HTTP, CPU, RAM, red y disco, pero no temperatura válida. También queda documentar spans de consultas SQLite, métricas HTTP y logs de aplicación para completar RF-04.
+- El run #47206203324 (commit cbd4f01) publicó imágenes, desplegó la configuración OTLP en EC2 y envió exitosamente el evento de pipeline a OpenObserve. La captura de trazas es posterior a ese deploy.
+- La prueba temporal del gate ya se retiró en el commit de restauración; la ejecución de recuperación está en curso.
 - Se omitieron del PDF las claves de ingestión de OpenObserve, contraseñas y llaves privadas. El reporte indica el nombre del secret donde se guarda la autorización, sin revelar su valor.
-- La portada está fechada en diciembre de 2026. La captura más reciente del dashboard es del 3 de diciembre de 2026.
+- La portada está fechada en diciembre de 2026. La captura más reciente del dashboard es del 3 de diciembre de 2026.\n

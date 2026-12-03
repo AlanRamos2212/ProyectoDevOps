@@ -1,0 +1,17 @@
+Validación negativa del gate CI/CD
+Run: https://github.com/AlanRamos2212/ProyectoDevOps/actions/runs/47209591550
+ID: 47209591550
+Commit: 1717f4e3d6998668487d8ef4af072b436682b64e
+Rama: main
+Estado: completed
+Conclusión: failure
+Fecha: 12/03/2026 21:47:19
+
+Jobs:
+- Frontend - Playwright: failure
+- Backend - Jest: success
+- Send CI/CD event to OpenObserve: success
+- Build and publish Docker images: skipped
+- Deploy to EC2: skipped
+
+Resultado esperado: Playwright falla; Build and publish Docker images y Deploy to EC2 se omiten; Send CI/CD event to OpenObserve finaliza exitosamente.

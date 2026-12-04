@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://proyectodevops.example/schemas/http-events.schema.json",
+  "title": "Eventos HTTP estructurados de finance-backend",
+  "description": "Contrato de los logs JSON http_request y http_exception emitidos por el backend.",
+  "oneOf": [
+    {
+      "title": "Solicitud HTTP completada",
+      "type": "object",
+      "required": ["level", "event", "method", "path", "statusCode", "durationMs", "timestamp"],
+      "properties": {
+        "level": { "type": "string", "enum": ["info", "warn", "error"] },
+        "event": { "const": "http_request" },
+        "method": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "statusCode": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "durationMs": { "type": "number", "minimum": 0 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "traceId": { "type": "string", "minLength": 1 },
+        "spanId": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    {
+      "title": "Excepción HTTP",
+      "type": "object",
+      "required": ["level", "event", "method", "path", "statusCode", "exceptionType", "message", "timestamp"],
+      "properties": {
+        "level": { "type": "string", "const": "error" },
+        "event": { "const": "http_exception" },
+        "method": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "statusCode": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "exceptionType": { "type": "string", "minLength": 1 },
+        "message": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "traceId": { "type": "string", "minLength": 1 },
+        "spanId": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    }
+  ]
+}

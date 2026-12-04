@@ -1,0 +1,15 @@
+Validación final del pipeline y restauración
+Run: https://github.com/AlanRamos2212/ProyectoDevOps/actions/runs/47212415561
+ID: 47212415561
+Commit: cd28b949dc3effc1b179600b081c314f05346b42
+Rama: main
+Estado: completed
+Conclusión: success
+Fecha: 12/03/2026 22:05:03
+
+Jobs:
+- Frontend - Playwright: success
+- Backend - Jest: success
+- Build and publish Docker images: success
+- Deploy to EC2: success
+- Send CI/CD event to OpenObserve: success
